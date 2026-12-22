@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qamqor Jol — ИИ-помощник по социальной помощи в Казахстане</title>
+  <style>
+    /* ==========================================================================
+       1. ПЕРЕМЕННЫЕ ТЕМЫ (ПО УМОЛЧАНИЮ — ВЫСОКИЙ КОНТРАСТ #000000 / #ffe600)
+       ========================================================================== */
+    :root {
+      --bg: #000000;
+      --surface: #000000;
+      --panel: #0c0c00;
+      --text: #ffffff;
+      --muted: #dcdcc8;
+      --accent: #ffe600;
+      --accent-text: #000000;
+      --accent-soft: #262200;
+      --border: #ffe600;
+      --danger-bg: #2b0000;
+      --danger-border: #ff5252;
+      --danger-text: #ffd6d6;
+      --font-size: 18px;
+    }
+
+    /* Увеличенный шрифт по кнопке A+ */
+    body.large-font {
+      --font-size: 22px;
+    }
+
+    /* Спокойная тёплая светлая тема (при выключении кнопки «Контраст») */
+    body.calm-theme {
+      --bg: #f4f1ea;
+      --surface: #ffffff;
+      --panel: #eef3f8;
+      --text: #182230;
+      --muted: #4b5a6d;
+      --accent: #1b365d;
+      --accent-text: #ffffff;
+      --accent-soft: #fdf4e3;
+      --border: #1b365d;
+      --danger-bg: #fff5f5;
+      --danger-border: #c53030;
+      --danger-text: #742a2a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: var(--font-size);
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* ==========================================================================
+       2. ШАПКА
+       ========================================================================== */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      border-bottom: 2px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.35em;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button, select, a.btn-link {
+      font: inherit;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 16px;
+      min-height: 48px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a.btn-link:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button:hover,
+    a.btn-link:hover {
+      background: var(--accent-soft);
+    }
+
+    .lang-switch {
+      display: flex;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .lang-switch button {
+      border: 0;
+      border-radius: 0;
+      min-height: 44px;
+      padding: 8px 14px;
+    }
+
+    .lang-switch button.active,
+    button[aria-pressed="true"],
+    .primary-btn {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .primary-btn:hover {
+      opacity: 0.92;
+      background: var(--accent);
+    }
+
+    /* ==========================================================================
+       3. ОСНОВНАЯ СЕТКА И КАРТОЧКИ
+       ========================================================================== */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 20px 16px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      background: var(--surface);
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75em;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      color: var(--muted);
+    }
+
+    /* Сетка 3x2 для 6 кнопок тем */
+    .topics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .topic-btn {
+      justify-content: flex-start;
+      text-align: left;
+      min-height: 58px;
+      padding: 12px 16px;
+    }
+
+    /* ==========================================================================
+       4. ЧАТ С ИИ
+       ========================================================================== */
+    .chat-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .chat-header h2,
+    .section-title {
+      margin: 0;
+      font-size: 1.35em;
+    }
+
+    .privacy-note {
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    .messages {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 240px;
+      max-height: 480px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+      padding-right: 4px;
+    }
+
+    .msg {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      max-width: 85%;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--panel);
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    .msg.warning {
+      align-self: stretch;
+      max-width: 100%;
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+      font-weight: 700;
+    }
+
+    .msg-author {
+      font-weight: 800;
+      margin-bottom: 6px;
+      font-size: 0.92em;
+      color: var(--accent);
+    }
+
+    body.calm-theme .msg-author {
+      color: var(--accent);
+    }
+
+    .quick-replies {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .quick-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      font-size: 0.95em;
+    }
+
+    .error-banner {
+      display: none;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border: 2px solid var(--danger-border);
+      border-radius: 10px;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .error-banner.show {
+      display: flex;
+    }
+
+    .composer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+    }
+
+    .composer input {
+      width: 100%;
+      min-height: 54px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 12px 16px;
+      font: inherit;
+    }
+
+    /* ==========================================================================
+       5. БЛОК 2ГИС И БАЗА АДРЕСОВ АЛМАТЫ
+       ========================================================================== */
+    .gis-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 16px;
+      margin-top: 14px;
+      align-items: start;
+    }
+
+    .gis-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .gis-controls select {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .gis-links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .info-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel);
+    }
+
+    .info-box p {
+      margin: 6px 0;
+    }
+
+    .gis-frame-wrap {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 310px;
+      background: var(--panel);
+    }
+
+    .gis-frame-wrap iframe {
+      width: 100%;
+      height: 340px;
+      border: 0;
+      display: block;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94em;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--panel);
+      font-weight: 800;
+    }
+
+    .hotlines {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .hotline-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--panel);
+      text-decoration: none;
+      color: var(--text);
+      display: block;
+    }
+
+    .hotline-card:hover {
+      background: var(--accent-soft);
+    }
+
+    .hotline-num {
+      font-size: 1.35em;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .footer-info {
+      color: var(--muted);
+    }
+
+    @media (max-width: 860px) {
+      .topics, .gis-grid, .hotlines, .gis-links {
+        grid-template-columns: 1fr;
+      }
+      .msg {
+        max-width: 96%;
+      }
+      .composer {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ШАПКА -->
+  <header class="topbar">
+    <a href="#top" class="brand" id="top">
+      <span class="brand-badge">QJ</span>
+      <span>Qamqor Jol</span>
+    </a>
+    <div class="controls">
+      <div class="lang-switch" role="group" aria-label="Язык / Тіл">
+        <button id="btn-kz" type="button" data-lang="kz" aria-pressed="false">KZ</button>
+        <button id="btn-ru" type="button" data-lang="ru" class="active" aria-pressed="true">RU</button>
+      </div>
+      <button id="btn-font" type="button" aria-pressed="false">A+ Крупный текст</button>
+      <button id="btn-contrast" type="button" aria-pressed="true">Контраст</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. ГЛАВНЫЙ ЭКРАН (HERO) И 6 ТЕМ В СЕТКЕ 3x2 -->
+    <section class="card hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">Понятный маршрут социальной помощи для людей 50+</h1>
+      <p id="hero-subtitle">Выберите тему или напишите свой вопрос простыми словами. Помощник задаст по одному уточняющему вопросу и подскажет шаги, документы и куда обратиться.</p>
+      <div id="topics" class="topics" role="group" aria-label="Популярные темы"></div>
+    </section>
+
+    <!-- 2. ЧАТ С ИИ «ПОМОЩНИК QAMQOR JOL» -->
+    <section class="card" aria-label="Чат с помощником Qamqor Jol">
+      <div class="chat-header">
+        <h2 id="chat-title">Помощник Qamqor Jol</h2>
+        <button id="btn-reset" type="button">Начать заново</button>
+      </div>
+
+      <div id="privacy-note" class="privacy-note">
+        Не пишите в чат ИИН, номер телефона и точный домашний адрес.
+      </div>
+
+      <div id="messages" class="messages" role="log" aria-live="polite"></div>
+
+      <div id="quick-replies" class="quick-replies" aria-label="Быстрые ответы"></div>
+
+      <div id="error-banner" class="error-banner" role="alert">
+        <span id="error-text">Что-то пошло не так. Попробуйте ещё раз или позвоните на 1414.</span>
+        <button id="btn-retry" type="button">Повторить</button>
+      </div>
+
+      <form id="chat-form" class="composer">
+        <label for="user-input" style="position:absolute;left:-9999px;">Ваше сообщение</label>
+        <input id="user-input" type="text" autocomplete="off" placeholder="Напишите ваш вопрос, например: как оформить пенсию..." />
+        <button id="btn-send" type="submit" class="primary-btn">Отправить</button>
+      </form>
+    </section>
+
+    <!-- 3. БЛОК «КУДА ОБРАТИТЬСЯ В АЛМАТЫ» (2ГИС + БАЗА АДРЕСОВ) -->
+    <section class="card" aria-labelledby="gis-title">
+      <h2 id="gis-title" class="section-title">Куда обратиться в Алматы (2ГИС, ЦОН, акимат, 1414)</h2>
+      <p id="gis-subtitle" class="footer-info">Список предварительный. Перед визитом обязательно уточните график работы через 1414 или на egov.kz.</p>
+
+      <div class="gis-grid">
+        <div>
+          <label for="district-select" id="district-label" style="font-weight:700;">Район Алматы:</label>
+          <div class="gis-controls">
+            <select id="district-select"></select>
+            <button id="btn-gis-open" type="button" class="primary-btn">Открыть в 2ГИС</button>
+          </div>
+
+          <div class="gis-links">
+            <a id="link-2gis-tson" class="btn-link" href="https://2gis.kz/almaty/search/%D0%A6%D0%9E%D0%9D" target="_blank" rel="noopener noreferrer">2ГИС: ЦОН</a>
+            <a id="link-2gis-soc" class="btn-link" href="https://2gis.kz/almaty/search/%D1%81%D0%BE%D1%86%D0%B8%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D0%B7%D0%B0%D1%89%D0%B8%D1%82%D0%B0" target="_blank" rel="noopener noreferrer">2ГИС: Соцзащита</a>
+            <a class="btn-link" href="https://egov.kz" target="_blank" rel="noopener noreferrer">eGov.kz</a>
+            <a class="btn-link" href="tel:1414">Позвонить 1414</a>
+          </div>
+
+          <div id="district-details" class="info-box"></div>
+        </div>
+
+        <div class="gis-frame-wrap">
+          <iframe
+            id="gis-frame"
+            title="Карта 2ГИС — Алматы"
+            src="https://widgets.2gis.com/widget?type=firmsonmap&options=%7B%22pos%22%3A%7B%22lat%22%3A43.252%2C%22lon%22%3A76.928%2C%22zoom%22%3A12%7D%2C%22opt%22%3A%7B%22city%22%3A%22almaty%22%7D%2C%22org%22%3A%5B%5D%2C%22search%22%3A%22%D0%A6%D0%9E%D0%9D%22%7D"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </div>
+
+      <!-- Таблица всех 8 районов Алматы -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th id="th-district">Район</th>
+              <th id="th-tson">ЦОН (ХҚКО)</th>
+              <th id="th-akimat">Соцотдел акимата</th>
+              <th id="th-phone">Телефон</th>
+            </tr>
+          </thead>
+          <tbody id="districts-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Центры соцобслуживания и Управление занятости -->
+      <div id="centers-box" class="info-box"></div>
+
+      <!-- Карточки горячих линий -->
+      <div id="hotlines-box" class="hotlines"></div>
+    </section>
+
+    <!-- 4. ПОДВАЛ -->
+    <footer id="footer-info" class="card footer-info">
+      Справочный помощник Qamqor Jol не является государственным органом и не собирает личные данные. Нужное решение принимает государственный орган. Проверьте данные на egov.kz.
+    </footer>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       1. БАЗА АДРЕСОВ АЛМАТЫ И ГОРЯЧИХ ЛИНИЙ
+       ========================================================================== */
+    const ALMATY_DATA = {
+      districts: [
+        { key: "almaly",    kz: "Алмалы",    ru: "Алмалы (Алмалинский)",    tson: "Бөгенбай батыр көшесі, 221",   akimat: "Сейфуллин көшесі, 577",            phone: "267-45-90", lat: 43.252, lon: 76.928 },
+        { key: "alatau",    kz: "Алатау",    ru: "Алатау (Алатауский)",     tson: "Нұркент ықшам ауданы, 5/17",   akimat: "Нұркент ықшам ауданы, 18-блок",    phone: "297-59-13", lat: 43.275, lon: 76.835 },
+        { key: "auezov",    kz: "Әуезов",    ru: "Әуезов (Ауэзовский)",     tson: "Жандосов көшесі, 51",          akimat: "3-ықшам аудан, Абай көшесі, 41",   phone: "276-50-56", lat: 43.229, lon: 76.866 },
+        { key: "bostandyk", kz: "Бостандық", ru: "Бостандық (Бостандыкский)", tson: "Ходжанов көшесі, 9А",        akimat: "Жандосов көшесі, 2",               phone: "392-22-89", lat: 43.214, lon: 76.912 },
+        { key: "zhetysu",   kz: "Жетісу",    ru: "Жетісу (Жетысуский)",     tson: "Серіков көшесі, 6А",           akimat: "Серіков көшесі, 6А",               phone: "227-05-32", lat: 43.279, lon: 76.926 },
+        { key: "medeu",     kz: "Медеу",     ru: "Медеу (Медеуский)",       tson: "Марков көшесі, 44",            akimat: "Төле би көшесі, 12",               phone: "291-62-18", lat: 43.245, lon: 76.968 },
+        { key: "nauryzbay", kz: "Наурызбай", ru: "Наурызбай (Наурызбайский)", tson: "Шұғыла ықшам ауданы, 347/1", akimat: "Шұғыла ықшам ауданы, 347",         phone: "393-59-50", lat: 43.195, lon: 76.818 },
+        { key: "turksib",   kz: "Түрксіб",   ru: "Түрксіб (Турксибский)",   tson: "Рихард Зорге көшесі, 9",       akimat: "Рихард Зорге көшесі, 18",          phone: "232-78-25", lat: 43.318, lon: 76.965 }
+      ],
+      hotlines: [
+        { code: "1414", ru: "Единый контакт-центр госуслуг", kz: "Мемлекеттік қызметтер бірыңғай орталығы" },
+        { code: "111",  ru: "Семья, женщины и дети",         kz: "Отбасы, әйелдер және балалар мәселелері" },
+        { code: "112",  ru: "Единая спасательная служба",    kz: "Бірыңғай құтқару қызметі" },
+        { code: "102",  ru: "Полиция",                       kz: "Полиция" },
+        { code: "103",  ru: "Скорая помощь",                 kz: "Жедел жәрдем" },
+        { code: "109",  ru: "iKomek / Городской контакт-центр", kz: "Қалалық байланыс / iKomek" }
+      ]
+    };
+
+    /* ==========================================================================
+       2. СЛОВАРЬ ПЕРЕВОДОВ (KZ / RU)
+       ========================================================================== */
+    const TRANSLATIONS = {
+      ru: {
+        heroTitle: "Понятный маршрут социальной помощи для людей 50+",
+        heroSubtitle: "Выберите тему или напишите свой вопрос простыми словами. Помощник задаст по одному уточняющему вопросу и подскажет шаги, документы и куда обратиться.",
+        chatTitle: "Помощник Qamqor Jol",
+        resetBtn: "Начать заново",
+        fontBtn: "A+ Крупный текст",
+        fontBtnNormal: "A− Обычный текст",
+        contrastBtn: "Контраст",
+        privacyNote: "Не пишите в чат ИИН, номер телефона и точный домашний адрес.",
+        inputPlaceholder: "Напишите ваш вопрос, например: как оформить пенсию...",
+        sendBtn: "Отправить",
+        thinking: "Готовлю ответ...",
+        errorText: "Что-то пошло не так. Попробуйте ещё раз или позвоните на 1414.",
+        retryBtn: "Повторить",
+        gisTitle: "Куда обратиться в Алматы (2ГИС, ЦОН, акимат, 1414)",
+        gisSubtitle: "Список предварительный. Перед визитом обязательно уточните график работы через 1414 или на egov.kz.",
+        districtLabel: "Район Алматы:",
+        gisOpen: "Открыть в 2ГИС",
+        gisTson: "2ГИС: ЦОН",
+        gisSoc: "2ГИС: Соцзащита",
+        thDistrict: "Район",
+        thTson: "ЦОН (ХҚКО)",
+        thAkimat: "Соцотдел акимата",
+        thPhone: "Телефон",
+        securityWarning: "Внимание! Похоже, вы ввели ИИН или номер телефона. Для вашей безопасности не отправляйте личные данные в чат.",
+        welcome: "Здравствуйте! Я помогу составить простой маршрут получения социальной помощи в Казахстане.\n\nС какой темой вам нужно разобраться?",
+        quickStart: ["Для себя", "Для близкого человека", "Есть eGov / ЭЦП", "Нет eGov, пойду в ЦОН"],
+        topics: [
+          "Пенсия и выплаты",
+          "Пособия и АСП",
+          "Инвалидность и ТСР",
+          "Жильё и очередь",
+          "Потеря работы",
+          "Семья и опека"
+        ],
+        footerInfo: "Справочный помощник Qamqor Jol не является государственным органом и не собирает личные данные. Нужное решение принимает государственный орган. Проверьте данные на egov.kz."
+      },
+      kz: {
+        heroTitle: "50+ жастағы адамдарға әлеуметтік көмектің түсінікті бағыты",
+        heroSubtitle: "Тақырыпты таңдаңыз немесе сұрағыңызды қарапайым сөзбен жазыңыз. Көмекші бір-бірден нақтылаушы сұрақ қойып, қадамдар мен құжаттарды көрсетеді.",
+        chatTitle: "Qamqor Jol көмекшісі",
+        resetBtn: "Қайта бастау",
+        fontBtn: "A+ Үлкен мәтін",
+        fontBtnNormal: "A− Қалыпты мәтін",
+        contrastBtn: "Контраст",
+        privacyNote: "Чатқа ЖСН, телефон нөмірін және нақты мекенжайыңызды жазбаңыз.",
+        inputPlaceholder: "Сұрағыңызды жазыңыз, мысалы: зейнетақыны қалай рәсімдейді...",
+        sendBtn: "Жіберу",
+        thinking: "Жауап дайындап жатырмын...",
+        errorText: "Бірдеңе дұрыс болмады. Қайта байқап көріңіз немесе 1414 нөміріне хабарласыңыз.",
+        retryBtn: "Қайталау",
+        gisTitle: "Алматыда қайда бару керек (2ГИС, ХҚКО, әкімдік, 1414)",
+        gisSubtitle: "Бұл бастапқы тізім. Бармас бұрын жұмыс кестесін 1414 арқылы немесе egov.kz сайтынан нақтылаңыз.",
+        districtLabel: "Алматы ауданы:",
+        gisOpen: "2ГИС-те ашу",
+        gisTson: "2ГИС: ХҚКО",
+        gisSoc: "2ГИС: Әлеуметтік қорғау",
+        thDistrict: "Аудан",
+        thTson: "ХҚКО (ЦОН)",
+        thAkimat: "Әкімдік әлеуметтік бөлімі",
+        thPhone: "Телефон",
+        securityWarning: "Назар аударыңыз! ЖСН немесе телефон нөмірі байқалды. Қауіпсіздік үшін жеке деректерді чатқа жібермеңіз.",
+        welcome: "Сәлеметсіз бе! Қазақстанда әлеуметтік көмек алудың қарапайым бағытын құруға көмектесемін.\n\nҚандай тақырыпты қарастырайық?",
+        quickStart: ["Өзіме", "Жақыныма", "eGov / ЭЦҚ бар", "eGov жоқ, ХҚКО-ға барамын"],
+        topics: [
+          "Зейнетақы және төлемдер",
+          "Жәрдемақы және АӘК",
+          "Мүгедектік және ТҚҚ",
+          "Тұрғын үй және кезек",
+          "Жұмыстан айырылу",
+          "Отбасы және қамқорлық"
+        ],
+        footerInfo: "Qamqor Jol анықтамалық көмекшісі мемлекеттік орган емес және жеке деректерді жинамайды. Қажетті шешімді мемлекеттік орган қабылдайды. Деректерді egov.kz сайтынан тексеріңіз."
+      }
+    };
+
+    const SYSTEM_PROMPT = `Ты — чат-бот "Qamqor Jol". Твоя задача: составить личный маршрут получения социальной помощи в Казахстане для людей старше 50 лет.
+ЯЗЫК: отвечай на том языке, на котором пишет пользователь (казахский или русский). Используй простые слова и короткие предложения, объясняй официальные термины.
+ПОРЯДОК: 1) пойми запрос (пенсия, пособия, инвалидность, жильё, потеря работы, семья и опека); 2) задавай только ОДИН короткий вопрос за раз (для кого помощь, возраст, есть ли eGov, район Алматы); 3) когда информации достаточно, дай маршрут.
+СТРУКТУРА ОТВЕТА:
+1) Какая помощь вам подходит
+2) Шаги (1, 2, 3)
+3) Нужные документы
+4) Куда обратиться в Алматы (укажи адрес ЦОН/акимата из базы и ссылку на 2ГИС)
+5) Онлайн-путь (eGov, по шагам)
+6) Контакт: 1414
+ПРАВИЛА: не запрашивай ИИН, телефон и адрес; если пользователь их написал, предупреди о безопасности. При упоминании насилия или опасности направь на 112 и 111.
+В конце каждого маршрута пиши: "Нужное решение принимает государственный орган. Проверьте данные на egov.kz".`;
+
+    /* ==========================================================================
+       3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (БЕЗ localStorage ДЛЯ ЛИЧНЫХ ДАННЫХ)
+       ========================================================================== */
+    let lang = "ru";
+    let largeFont = false;
+    let highContrast = true;
+    let history = [];
+    let fallbackStep = 0;
+    let lastUserMsg = "";
+
+    const $ = (id) => document.getElementById(id);
+
+    function getSelectedDistrict() {
+      const key = $("district-select").value;
+      return ALMATY_DATA.districts.find((d) => d.key === key) || ALMATY_DATA.districts[0];
+    }
+
+    /* ==========================================================================
+       4. ОБНОВЛЕНИЕ БЛОКА 2ГИС И БАЗЫ АДРЕСОВ АЛМАТЫ
+       ========================================================================== */
+    function updateAlmatyViews() {
+      const d = getSelectedDistrict();
+      const qTson = encodeURIComponent(lang === "kz" ? "ХҚКО" : "ЦОН");
+      const qSoc = encodeURIComponent(lang === "kz" ? "әлеуметтік қорғау" : "социальная защита");
+
+      $("link-2gis-tson").href = `https://2gis.kz/almaty/search/${qTson}`;
+      $("link-2gis-soc").href = `https://2gis.kz/almaty/search/${qSoc}`;
+
+      const widgetOpts = encodeURIComponent(JSON.stringify({
+        pos: { lat: d.lat, lon: d.lon, zoom: 13 },
+        opt: { city: "almaty" },
+        org: [],
+        search: lang === "kz" ? "ХҚКО" : "ЦОН"
+      }));
+      $("gis-frame").src = `https://widgets.2gis.com/widget?type=firmsonmap&options=${widgetOpts}`;
+
+      if (lang === "kz") {
+        $("district-details").innerHTML = `
+          <p><strong>${d.kz} ауданы бойынша деректер:</strong></p>
+          <p>ХҚКО (ЦОН): ${d.tson}</p>
+          <p>Әкімдік әлеуметтік бөлімі: ${d.akimat} (тел.: ${d.phone})</p>
+          <p><em>Ескерту: бармас бұрын 1414 арқылы жұмыс уақытын нақтылаңыз.</em></p>
+        `;
+        $("centers-box").innerHTML = `
+          <p><strong>Әлеуметтік қызмет көрсету орталықтары:</strong></p>
+          <p>• «Шапағат» әлеуметтік қызмет орталығы — Қонаев көшесі, 122 (+7 727 248-35-44)</p>
+          <p>• «Әлеуметтік қызметтер үйі» — Достық даңғылы, 85</p>
+          <p>• «Қамқор» әлеуметтік үйі — Тілендиев көшесі, 256/1</p>
+          <p><strong>Алматы қаласы Жұмыспен қамту және әлеуметтік бағдарламалар басқармасы:</strong> Достық даңғылы, 85 | +7 (727) 338-30-60, +7 (727) 338-30-62 | Әлеуметтік төлемдер бөлімі: +7 (727) 338-30-24</p>
+        `;
+      } else {
+        $("district-details").innerHTML = `
+          <p><strong>Выбран район — ${d.ru}:</strong></p>
+          <p>ЦОН (ХҚКО): ${d.tson}</p>
+          <p>Соцотдел акимата: ${d.akimat} (тел.: ${d.phone})</p>
+          <p><em>Примечание: список предварительный, перед визитом уточните график через 1414.</em></p>
+        `;
+        $("centers-box").innerHTML = `
+          <p><strong>Центры социального обслуживания:</strong></p>
+          <p>• «Шапағат» — Қонаев көшесі, 122 (+7 727 248-35-44)</p>
+          <p>• «Әлеуметтік қызметтер үйі» — Достық даңғылы, 85</p>
+          <p>• «Қамқор» — Тілендиев көшесі, 256/1</p>
+          <p><strong>Управление занятости и соцпрограмм Алматы:</strong> Достық даңғылы, 85 | +7 (727) 338-30-60, +7 (727) 338-30-62 | Выплаты: +7 (727) 338-30-24</p>
+        `;
+      }
+
+      $("districts-tbody").innerHTML = ALMATY_DATA.districts
+        .map((item) => `<tr><td>${item[lang]}</td><td>${item.tson}</td><td>${item.akimat}</td><td>${item.phone}</td></tr>`)
+        .join("");
+
+      $("hotlines-box").innerHTML = ALMATY_DATA.hotlines
+        .map((h) => `<a class="hotline-card" href="tel:${h.code}"><div class="hotline-num">${h.code}</div><div>${h[lang]}</div></a>`)
+        .join("");
+    }
+
+    function populateDistrictSelect() {
+      const current = $("district-select").value || "almaly";
+      $("district-select").innerHTML = ALMATY_DATA.districts
+        .map((d) => `<option value="${d.key}">${d[lang]}</option>`)
+        .join("");
+      $("district-select").value = current;
+    }
+
+    /* ==========================================================================
+       5. ПРИМЕНЕНИЕ ЯЗЫКА
+       ========================================================================== */
+    function applyLang(nextLang) {
+      lang = nextLang;
+      document.documentElement.lang = lang === "kz" ? "kk" : "ru";
+      const t = TRANSLATIONS[lang];
+
+      $("btn-kz").classList.toggle("active", lang === "kz");
+      $("btn-kz").setAttribute("aria-pressed", String(lang === "kz"));
+      $("btn-ru").classList.toggle("active", lang === "ru");
+      $("btn-ru").setAttribute("aria-pressed", String(lang === "ru"));
+
+      $("hero-title").textContent = t.heroTitle;
+      $("hero-subtitle").textContent = t.heroSubtitle;
+      $("chat-title").textContent = t.chatTitle;
+      $("btn-reset").textContent = t.resetBtn;
+      $("btn-font").textContent = largeFont ? t.fontBtnNormal : t.fontBtn;
+      $("btn-contrast").textContent = t.contrastBtn;
+      $("privacy-note").textContent = t.privacyNote;
+      $("user-input").placeholder = t.inputPlaceholder;
+      $("btn-send").textContent = t.sendBtn;
+      $("error-text").textContent = t.errorText;
+      $("btn-retry").textContent = t.retryBtn;
+      $("gis-title").textContent = t.gisTitle;
+      $("gis-subtitle").textContent = t.gisSubtitle;
+      $("district-label").textContent = t.districtLabel;
+      $("btn-gis-open").textContent = t.gisOpen;
+      $("link-2gis-tson").textContent = t.gisTson;
+      $("link-2gis-soc").textContent = t.gisSoc;
+      $("th-district").textContent = t.thDistrict;
+      $("th-tson").textContent = t.thTson;
+      $("th-akimat").textContent = t.thAkimat;
+      $("th-phone").textContent = t.thPhone;
+      $("footer-info").textContent = t.footerInfo;
+
+      $("topics").innerHTML = "";
+      t.topics.forEach((topic) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "topic-btn";
+        btn.textContent = topic;
+        btn.addEventListener("click", () => {
+          $("chat-title").scrollIntoView({ behavior: "smooth", block: "start" });
+          sendMessage(topic);
+        });
+        $("topics").appendChild(btn);
+      });
+
+      populateDistrictSelect();
+      updateAlmatyViews();
+    }
+
+    /* ==========================================================================
+       6. ЧАТ С ИИ (GEMINI API + РЕЗЕРВНЫЙ СЦЕНАРИЙ С БАЗОЙ АЛМАТЫ)
+       ========================================================================== */
+    function addMessage(role, text, author) {
+      const box = document.createElement("div");
+      box.className = `msg ${role}`;
+      if (author) {
+        const head = document.createElement("div");
+        head.className = "msg-author";
+        head.textContent = author;
+        box.appendChild(head);
+      }
+      const body = document.createElement("div");
+      body.textContent = text;
+      box.appendChild(body);
+      $("messages").appendChild(box);
+      $("messages").scrollTop = $("messages").scrollHeight;
+      return box;
+    }
+
+    function setQuickReplies(items) {
+      const wrap = $("quick-replies");
+      wrap.innerHTML = "";
+      items.forEach((label) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quick-btn";
+        btn.textContent = label;
+        btn.addEventListener("click", () => sendMessage(label));
+        wrap.appendChild(btn);
+      });
+    }
+
+    function hasSensitiveData(text) {
+      return /\b\d{12}\b/.test(text) || /(\+7|8)\s?\(?\d{3}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}/.test(text);
+    }
+
+    function resetChat() {
+      history = [];
+      fallbackStep = 0;
+      $("messages").innerHTML = "";
+      $("error-banner").classList.remove("show");
+      const t = TRANSLATIONS[lang];
+      addMessage("bot", t.welcome, "Qamqor Jol");
+      setQuickReplies(t.quickStart);
+    }
+
+    async function callGeminiAPI() {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const district = getSelectedDistrict();
+      const contextInstruction = `${SYSTEM_PROMPT}\n\nВыбранный район пользователя в Алматы: ${district.ru}. ЦОН: ${district.tson}. Акимат (соцотдел): ${district.akimat}, тел. ${district.phone}. Управление занятости: Достық 85, +7 727 338-30-60.`;
+
+      const contents = history.map((m) => ({
+        role: m.role === "assistant" ? "model" : "user",
+        parts: [{ text: m.content }]
+      }));
+
+      const payload = {
+        contents,
+        systemInstruction: { parts: [{ text: contextInstruction }] }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let i = 0; i <= delays.length; i++) {
+        const response = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (response.status === 429 && i < delays.length) {
+          await new Promise((r) => setTimeout(r, delays[i]));
+          continue;
+        }
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error("Empty reply");
+        return text;
+      }
+      throw new Error("Exhausted retries");
+    }
+
+    function runFallbackScenario(userText) {
+      const isKz = lang === "kz";
+      const d = getSelectedDistrict();
+      const lower = userText.toLowerCase();
+
+      if (/(насили|опасн|вред себе|убить|зорлық|қауіп)/.test(lower)) {
+        return isKz
+          ? "Түсінемін. Егер сізге қауіп төніп тұрса, дереу 112 немесе 111 нөміріне хабарласыңыз."
+          : "Понимаю. Если вы в опасности, немедленно позвоните на 112 или 111 (поддержка семьи, женщин и детей).";
+      }
+
+      if (fallbackStep === 0) {
+        fallbackStep = 1;
+        setQuickReplies(isKz ? ["Өзіме", "Жақыныма"] : ["Для себя", "Для близкого человека"]);
+        return isKz ? "Бұл көмек кімге қажет?" : "Для кого нужна эта помощь?";
+      }
+      if (fallbackStep === 1) {
+        fallbackStep = 2;
+        setQuickReplies(isKz ? ["eGov / ЭЦҚ бар", "eGov жоқ, ХҚКО-ға барамын"] : ["Есть eGov / ЭЦП", "Нет eGov, пойду в ЦОН"]);
+        return isKz ? "Сізде eGov.kz немесе ЭЦҚ бар ма?" : "У вас есть доступ к eGov.kz или ЭЦП?";
+      }
+
+      fallbackStep = 0;
+      setQuickReplies(TRANSLATIONS[lang].quickStart);
+      const gisUrl = `https://2gis.kz/almaty/search/${encodeURIComponent(isKz ? "ХҚКО" : "ЦОН")}`;
+
+      if (isKz) {
+        return `1) Сәйкес көмек: «${userText}» бойынша мемлекеттік қолдау (нақты шарттарды 1414 арқылы тексеріңіз).
+2) Қадамдар:
+   1. Құжаттарыңызды дайындаңыз.
+   2. eGov.kz арқылы немесе ХҚКО-ға барып өтініш беріңіз.
+   3. Шешімді күтіңіз.
+3) Құжаттар: жеке куәлік, IBAN шот анықтамасы.
+4) Алматыда қайда бару керек (${d.kz} ауданы): ХҚКО — ${d.tson}; Әкімдік — ${d.akimat} (тел. ${d.phone}). 2ГИС: ${gisUrl}
+5) Онлайн-жол: egov.kz → «Әлеуметтік қамсыздандыру» → қызметті таңдау → ЭЦҚ-мен қол қою.
+6) Байланыс: 1414.
+
+Қажетті шешімді мемлекеттік орган қабылдайды. Деректерді egov.kz сайтынан тексеріңіз.`;
+      }
+
+      return `1) Какая помощь подходит: консультация и оформление по теме «${userText}» (точные суммы и условия уточните на 1414).
+2) Шаги:
+   1. Подготовьте базовые документы.
+   2. Подайте заявление онлайн через eGov.kz или лично в ЦОН.
+   3. Дождитесь решения государственного органа.
+3) Нужные документы: удостоверение личности, справка IBAN, дополнительные справки по ситуации.
+4) Куда обратиться в Алматы (${d.ru}): ЦОН — ${d.tson}; Соцотдел акимата — ${d.akimat} (тел. ${d.phone}). 2ГИС: ${gisUrl}
+5) Онлайн-путь: egov.kz → раздел «Социальное обеспечение» → выберите услугу → подпишите через ЭЦП.
+6) Контакт: 1414.
+
+Нужное решение принимает государственный орган. Проверьте данные на egov.kz.`;
+    }
+
+    async function sendMessage(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      lastUserMsg = clean;
+      $("user-input").value = "";
+      $("error-banner").classList.remove("show");
+
+      if (hasSensitiveData(clean)) {
+        addMessage("warning", TRANSLATIONS[lang].securityWarning);
+      }
+
+      addMessage("user", clean);
+      history.push({ role: "user", content: clean });
+
+      const loadingBox = addMessage("bot", TRANSLATIONS[lang].thinking, "Qamqor Jol");
+
+      try {
+        const reply = await callGeminiAPI();
+        loadingBox.remove();
+        history.push({ role: "assistant", content: reply });
+        addMessage("bot", reply, "Qamqor Jol");
+      } catch (err) {
+        loadingBox.remove();
+        const fallback = runFallbackScenario(clean);
+        history.push({ role: "assistant", content: fallback });
+        addMessage("bot", fallback, "Qamqor Jol");
+      }
+    }
+
+    /* ==========================================================================
+       7. ОБРАБОТЧИКИ СОБЫТИЙ
+       ========================================================================== */
+    $("btn-kz").addEventListener("click", () => { applyLang("kz"); resetChat(); });
+    $("btn-ru").addEventListener("click", () => { applyLang("ru"); resetChat(); });
+
+    $("btn-font").addEventListener("click", () => {
+      largeFont = document.body.classList.toggle("large-font");
+      $("btn-font").setAttribute("aria-pressed", String(largeFont));
+      const t = TRANSLATIONS[lang];
+      $("btn-font").textContent = largeFont ? t.fontBtnNormal : t.fontBtn;
+    });
+
+    $("btn-contrast").addEventListener("click", () => {
+      const calm = document.body.classList.toggle("calm-theme");
+      highContrast = !calm;
+      $("btn-contrast").setAttribute("aria-pressed", String(highContrast));
+    });
+
+    $("district-select").addEventListener("change", updateAlmatyViews);
+    $("btn-gis-open").addEventListener("click", () => {
+      window.open($("link-2gis-tson").href, "_blank", "noopener,noreferrer");
+    });
+
+    $("btn-reset").addEventListener("click", resetChat);
+    $("btn-retry").addEventListener("click", () => sendMessage(lastUserMsg));
+
+    $("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendMessage($("user-input").value);
+    });
+
+    // Инициализация
+    applyLang("ru");
+    resetChat();
+  </script>
+</body>
+</html>
